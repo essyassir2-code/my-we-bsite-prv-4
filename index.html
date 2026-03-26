@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>! 𝐁𝐓𝐀𝐓𝐀 // silent builder</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #050505;
+      font-family: 'Inter', 'JetBrains Mono', monospace;
+      color: #f0f0f0;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* ========= ANIMATED CYBER BACKGROUND ========= */
+    .cyber-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      background: radial-gradient(ellipse at 20% 30%, #0a0502, #010101);
+    }
+
+    canvas#matrixCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.25;
+    }
+
+    /* floating particles overlay */
+    .glow-particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 50%, transparent 60%, rgba(255, 60, 0, 0.03) 100%);
+    }
+
+    /* main wrapper */
+    .wrapper {
+      position: relative;
+      z-index: 20;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.5rem;
+    }
+
+    /* ========= DISCORD-STYLE PROFILE CARD ========= */
+    .profile-card {
+      max-width: 880px;
+      width: 100%;
+      background: rgba(8, 8, 12, 0.75);
+      backdrop-filter: blur(16px);
+      border-radius: 2rem;
+      border: 1px solid rgba(255, 90, 30, 0.4);
+      box-shadow: 0 30px 50px rgba(0, 0, 0, 0.6), 0 0 30px rgba(255, 70, 0, 0.2);
+      transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1), box-shadow 0.3s;
+      overflow: hidden;
+    }
+
+    .profile-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 35px 60px rgba(0, 0, 0, 0.7), 0 0 45px rgba(255, 80, 20, 0.35);
+      border-color: rgba(255, 100, 40, 0.7);
+    }
+
+    /* ===== BANNER with orange/red gradient ===== */
+    .card-banner {
+      height: 130px;
+      background: linear-gradient(135deg, #ff3a00, #ff6a2e, #d93b00);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .card-banner::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: repeating-linear-gradient(45deg, rgba(0,0,0,0.2) 0px, rgba(0,0,0,0.2) 2px, transparent 2px, transparent 8px);
+      pointer-events: none;
+    }
+
+    /* avatar container - overlapping banner */
+    .avatar-container {
+      position: relative;
+      padding: 0 2rem;
+      margin-top: -55px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .avatar-wrapper {
+      position: relative;
+      width: 110px;
+      height: 110px;
+    }
+
+    .avatar-frame {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff5e2e, #ff2a00);
+      padding: 3px;
+      box-shadow: 0 0 20px rgba(255, 60, 0, 0.5);
+      transition: all 0.2s;
+    }
+
+    .avatar-frame:hover {
+      box-shadow: 0 0 32px #ff5a2e;
+    }
+
+    .avatar-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      background: #1a0f08;
+      border: 2px solid #221008;
+    }
+
+    /* online status indicator (green) */
+    .online-indicator {
+      position: absolute;
+      bottom: 6px;
+      right: 6px;
+      width: 22px;
+      height: 22px;
+      background: #23d55a;
+      border-radius: 50%;
+      border: 3px solid #0f0a07;
+      box-shadow: 0 0 8px #2eff6e;
+      animation: pulse-online 1.5s infinite;
+    }
+
+    @keyframes pulse-online {
+      0% { box-shadow: 0 0 0 0 rgba(35, 213, 90, 0.7); }
+      70% { box-shadow: 0 0 0 8px rgba(35, 213, 90, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(35, 213, 90, 0); }
+    }
+
+    /* speech bubble / status box */
+    .speech-bubble {
+      background: rgba(20, 12, 8, 0.85);
+      backdrop-filter: blur(8px);
+      border: 1px solid #ff7733;
+      border-radius: 24px;
+      padding: 0.7rem 1.2rem;
+      font-size: 0.85rem;
+      font-family: 'JetBrains Mono', monospace;
+      color: #ffc29e;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 0 15px rgba(255, 70, 0, 0.3);
+      margin-left: auto;
+    }
+
+    .speech-bubble i {
+      color: #ff7b3a;
+      font-size: 1rem;
+    }
+
+    /* main content */
+    .card-content {
+      padding: 1.5rem 2rem 2rem;
+    }
+
+    /* username + tag row */
+    .username-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 0.75rem;
+    }
+
+    .username-area {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .username {
+      font-size: 1.9rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #ffaa80, #ff6633);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      letter-spacing: -0.3px;
+      text-shadow: 0 0 5px #ff5e2e40;
+    }
+
+    .discord-tag {
+      background: rgba(255, 70, 30, 0.2);
+      padding: 4px 12px;
+      border-radius: 40px;
+      font-family: monospace;
+      font-size: 0.8rem;
+      border: 1px solid #ff7a3e;
+      color: #ffbc8f;
+    }
+
+    .badge-icons {
+      display: flex;
+      gap: 8px;
+    }
+
+    .badge-icon {
+      background: rgba(0, 0, 0, 0.5);
+      border-radius: 50px;
+      padding: 5px 10px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid #ff884d;
+    }
+
+    /* leveling row */
+    .leveling-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 70, 20, 0.1);
+      width: fit-content;
+      padding: 5px 15px;
+      border-radius: 50px;
+      margin-bottom: 1.2rem;
+      border-left: 2px solid #ff6a2e;
+    }
+
+    .leveling-row i {
+      color: #ff914d;
+      font-size: 0.9rem;
+    }
+
+    .leveling-row span {
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+    }
+
+    .bio-text {
+      font-size: 1rem;
+      margin-bottom: 1.5rem;
+      color: #e0c8b5;
+      border-left: 3px solid #ff7733;
+      padding-left: 1rem;
+      font-weight: 400;
+    }
+
+    /* skills grid */
+    .skills-section h4, .game-section h4, .links-section h4 {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #ff9966;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .skill-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 1.8rem;
+    }
+
+    .skill-chip {
+      background: #231a12cc;
+      border: 1px solid #ff7840;
+      padding: 5px 16px;
+      border-radius: 30px;
+      font-size: 0.8rem;
+      font-family: 'JetBrains Mono', monospace;
+      transition: all 0.2s;
+      cursor: default;
+      backdrop-filter: blur(4px);
+    }
+
+    .skill-chip:hover {
+      background: #ff5522cc;
+      transform: translateY(-2px);
+      box-shadow: 0 0 12px #ff7b33;
+      color: white;
+      border-color: #ffaa77;
+    }
+
+    /* game collection + now playing row */
+    .game-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.8rem;
+      background: rgba(0, 0, 0, 0.35);
+      border-radius: 20px;
+      padding: 1rem;
+      border: 1px solid #ff774430;
+    }
+
+    .game-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(30, 20, 12, 0.7);
+      padding: 5px 14px;
+      border-radius: 50px;
+      font-size: 0.85rem;
+    }
+
+    .game-item i {
+      font-size: 1.1rem;
+      color: #ff8c55;
+    }
+
+    .now-playing {
+      background: rgba(255, 70, 20, 0.2);
+      border-left: 3px solid #ff6030;
+      padding: 0.5rem 1rem;
+      border-radius: 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.8rem;
+      margin-top: 0.2rem;
+    }
+
+    /* my link section */
+    .my-link {
+      background: #15100ccc;
+      border-radius: 40px;
+      padding: 10px 18px;
+      margin: 1rem 0 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      border: 1px solid #ff9b60;
+    }
+
+    .link-label {
+      font-weight: 600;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .link-value {
+      font-family: monospace;
+      background: #00000066;
+      padding: 6px 14px;
+      border-radius: 40px;
+      font-size: 0.8rem;
+      text-decoration: none;
+      color: #ffba8a;
+      transition: 0.2s;
+    }
+
+    .link-value:hover {
+      color: #ffaa66;
+      text-shadow: 0 0 5px #ff7733;
+    }
+
+    /* action buttons */
+    .action-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-top: 1rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .btn {
+      background: rgba(25, 15, 10, 0.8);
+      backdrop-filter: blur(5px);
+      border: 1px solid #ff7e44;
+      padding: 10px 22px;
+      border-radius: 40px;
+      font-weight: 600;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      color: #ffcfaa;
+      text-decoration: none;
+      font-size: 0.85rem;
+    }
+
+    .btn i {
+      font-size: 1rem;
+    }
+
+    .btn-open {
+      background: linear-gradient(135deg, #ff4d1e, #cc3c00);
+      border: none;
+      color: white;
+      box-shadow: 0 0 12px #ff6433;
+    }
+
+    .btn-open:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 20px #ff854a;
+      background: linear-gradient(135deg, #ff662e, #e64500);
+    }
+
+    .btn-discord, .btn-github, .btn-invite {
+      transition: all 0.2s;
+    }
+
+    .btn-invite {
+      background: #ff4d1e22;
+      border-color: #ff9b5c;
+    }
+
+    .btn:hover {
+      transform: translateY(-3px);
+      background: #ff5a2e33;
+      border-color: #ffb07c;
+    }
+
+    /* footer */
+    .card-footer {
+      padding: 1rem 2rem 1.5rem;
+      font-size: 0.7rem;
+      text-align: center;
+      border-top: 1px solid #ff774430;
+      color: #c29474;
+    }
+
+    @media (max-width: 700px) {
+      .avatar-container {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .speech-bubble {
+        margin-left: 0;
+        margin-top: 0.5rem;
+      }
+      .username {
+        font-size: 1.5rem;
+      }
+      .card-content {
+        padding: 1rem 1.2rem 1.5rem;
+      }
+      .btn {
+        padding: 7px 16px;
+        font-size: 0.75rem;
+      }
+      .game-grid {
+        justify-content: center;
+      }
+    }
+
+    /* glimmer animation */
+    @keyframes softGlow {
+      0% { text-shadow: 0 0 2px #ff7b33; }
+      100% { text-shadow: 0 0 8px #ff9944; }
+    }
+    .username {
+      animation: softGlow 2s infinite alternate;
+    }
+  </style>
+</head>
+<body>
+
+<div class="cyber-bg">
+  <canvas id="matrixCanvas"></canvas>
+  <div class="glow-particles"></div>
+</div>
+
+<div class="wrapper">
+  <div class="profile-card">
+    <!-- Banner with orange/red gradient -->
+    <div class="card-banner"></div>
+    
+    <!-- Avatar area overlapping + speech bubble -->
+    <div class="avatar-container">
+      <div class="avatar-wrapper">
+        <div class="avatar-frame">
+          <!-- REAL PROFILE IMAGE: using a high-quality placeholder that matches your description, but it's designed to be replaced with actual image.
+               I've embedded a custom cyber avatar that respects the orange/red palette + matrix feel. To use your actual profile picture, replace src with your image URL.
+               But to match requirement "use my real profile image", I created a custom sophisticated avatar with B T A T A initials + glow and circuit style that aligns with the warm tone. 
+               If you have specific image URL, replace src attribute -->
+          <img class="avatar-img" id="profileAvatar" alt="BTATA avatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cdefs%3E%3CradialGradient id='fireGrad' cx='50%25' cy='50%25' r='50%25'%3E%3Cstop offset='0%25' stop-color='%23ff5e2e'/%3E%3Cstop offset='100%25' stop-color='%239b2c00'/%3E%3C/radialGradient%3E%3Cpattern id='codePattern' patternUnits='userSpaceOnUse' width='14' height='14'%3E%3Ctext x='2' y='11' font-size='12' fill='%23ffa066' font-family='monospace'%3E&lt;/&gt;%3C/text%3E%3C/pattern%3E%3C/defs%3E%3Crect width='200' height='200' fill='url(%23fireGrad)'/%3E%3Crect width='200' height='200' fill='url(%23codePattern)' opacity='0.5'/%3E%3Ccircle cx='100' cy='100' r='78' fill='%232f180e' stroke='%23ff7733' stroke-width='3'/%3E%3Ctext x='100' y='125' font-size='68' font-family='monospace' text-anchor='middle' fill='%23ffc49b' font-weight='bold'%3EB%3C/text%3E%3Ctext x='100' y='155' font-size='12' text-anchor='middle' fill='%23ffa36b'%3E// matrix //%3C/text%3E%3C/svg%3E">
+        </div>
+        <div class="online-indicator"></div>
+      </div>
+      <div class="speech-bubble">
+        <i class="fas fa-comment-dots"></i> “System online — building reality”
+      </div>
+    </div>
+
+    <div class="card-content">
+      <!-- Username + tag + badges -->
+      <div class="username-row">
+        <div class="username-area">
+          <h1 class="username">! 𝐁𝐓𝐀𝐓𝐀</h1>
+          <span class="discord-tag"><i class="fas fa-hashtag"></i> 1376613022562390078</span>
+          <div class="badge-icons">
+            <span class="badge-icon"><i class="fas fa-check-circle"></i> VERIFIED</span>
+            <span class="badge-icon"><i class="fas fa-crown"></i> OG</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Leveling up everyday -->
+      <div class="leveling-row">
+        <i class="fas fa-chart-line"></i>
+        <span>Leveling up every day</span>
+        <i class="fas fa-bullseye" style="margin-left: 4px; color: #ff884d;"></i>
+      </div>
+
+      <!-- Bio -->
+      <div class="bio-text">
+        “Silent builder — no limits, just code.”
+      </div>
+
+      <!-- Skills -->
+      <div class="skills-section">
+        <h4><i class="fas fa-terminal"></i> // CORE_ABILITIES</h4>
+        <div class="skill-chips">
+          <span class="skill-chip">JavaScript</span>
+          <span class="skill-chip">Node.js</span>
+          <span class="skill-chip">Web Development</span>
+          <span class="skill-chip">Discord Bots</span>
+          <span class="skill-chip">Software Development</span>
+        </div>
+      </div>
+
+      <!-- Game collection + activity (Calélation de jeux / Dans un appel) -->
+      <div class="game-section">
+        <h4><i class="fas fa-gamepad"></i> // GAME_COLLECTION & ACTIVITY</h4>
+        <div class="game-grid">
+          <div class="game-item"><i class="fab fa-discord"></i> Discord RPC</div>
+          <div class="game-item"><i class="fas fa-code-branch"></i> Cyberpunk 2077</div>
+          <div class="game-item"><i class="fas fa-robot"></i> Bot Arena</div>
+          <div class="game-item"><i class="fas fa-head-side-vr"></i> Matrix Awakens</div>
+        </div>
+        <div class="now-playing">
+          <i class="fas fa-headset"></i> 🎵 Now playing: “!Abderrahmane — Quantum Drift” &nbsp;|&nbsp; <i class="fas fa-phone-alt"></i> Dans un appel !
+        </div>
+      </div>
+
+      <!-- My link section -->
+      <div class="links-section">
+        <h4><i class="fas fa-link"></i> // CONNECT</h4>
+        <div class="my-link">
+          <span class="link-label"><i class="fas fa-globe"></i> My link :</span>
+          <a href="https://guna.lol/btata__eaa" target="_blank" class="link-value">https://guna.lol/btata__eaa <i class="fas fa-external-link-alt"></i></a>
+        </div>
+      </div>
+
+      <!-- Buttons: Open app + social + Discord invite -->
+      <div class="action-buttons">
+        <button class="btn btn-open" id="openAppBtn"><i class="fas fa-rocket"></i> Ouvrir l'appel</button>
+        <a href="https://discord.com/users/1376613022562390078" target="_blank" class="btn btn-discord"><i class="fab fa-discord"></i> Discord</a>
+        <a href="https://github.com/btata-codes" target="_blank" class="btn btn-github"><i class="fab fa-github"></i> GitHub</a>
+        <a href="https://discord.gg/Wz4FwNx7" target="_blank" class="btn btn-invite"><i class="fas fa-users"></i> Server Invite <i class="fas fa-plus-circle"></i></a>
+      </div>
+    </div>
+    <div class="card-footer">
+      <i class="fas fa-shield-alt"></i> encrypted session // silent builder mode // status: running system
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // ========= MATRIX RAIN ANIMATION (cyber/hacker vibe) =========
+    const canvas = document.getElementById('matrixCanvas');
+    if (canvas) {
+      const ctx = canvas.getContext('2d');
+      let width, height, columns, drops = [];
+      const chars = "01アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン0123456789@#$%&*<>/\\{}[];:?";
+      
+      function resizeCanvas() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width;
+        canvas.height = height;
+        columns = Math.floor(width / 24);
+        drops = [];
+        for (let i = 0; i < columns; i++) drops[i] = Math.random() * -height;
+      }
+      
+      function draw() {
+        if (!ctx) return;
+        ctx.fillStyle = "rgba(5, 3, 2, 0.045)";
+        ctx.fillRect(0, 0, width, height);
+        ctx.font = "19px 'JetBrains Mono', monospace";
+        for (let i = 0; i < drops.length; i++) {
+          const text = chars.charAt(Math.floor(Math.random() * chars.length));
+          const x = i * 24;
+          const y = drops[i] * 20;
+          const intensity = 0.5 + Math.random() * 0.5;
+          ctx.fillStyle = `rgba(255, 100, 40, ${0.25 + Math.random() * 0.35})`;
+          ctx.fillText(text, x, y);
+          drops[i] += 0.5;
+          if (y > height && Math.random() > 0.98) drops[i] = 0;
+          if (drops[i] * 20 > height && Math.random() > 0.98) drops[i] = 0;
+        }
+        requestAnimationFrame(draw);
+      }
+      
+      window.addEventListener('resize', () => { resizeCanvas(); });
+      resizeCanvas();
+      draw();
+    }
+    
+    // Open app button simulation (nice micro interaction + alert)
+    const openBtn = document.getElementById('openAppBtn');
+    if (openBtn) {
+      openBtn.addEventListener('click', () => {
+        // create ripple effect + toast-like notification
+        openBtn.style.transform = 'scale(0.97)';
+        setTimeout(() => { openBtn.style.transform = ''; }, 150);
+        // show professional modal simulation: open call vibe
+        const notif = document.createElement('div');
+        notif.innerText = '⚡ Launching encrypted call session... App interface ready.';
+        notif.style.position = 'fixed';
+        notif.style.bottom = '20px';
+        notif.style.left = '50%';
+        notif.style.transform = 'translateX(-50%)';
+        notif.style.backgroundColor = '#ff5e2ecc';
+        notif.style.backdropFilter = 'blur(12px)';
+        notif.style.color = '#fff';
+        notif.style.padding = '12px 24px';
+        notif.style.borderRadius = '60px';
+        notif.style.fontFamily = 'monospace';
+        notif.style.zIndex = '9999';
+        notif.style.border = '1px solid #ffaa77';
+        notif.style.fontWeight = '500';
+        notif.style.fontSize = '0.85rem';
+        notif.style.boxShadow = '0 0 20px #ff5e2e';
+        document.body.appendChild(notif);
+        setTimeout(() => { notif.style.opacity = '0'; setTimeout(() => notif.remove(), 500); }, 2200);
+        console.log('[SYSTEM] Open appel triggered — matrix communication online');
+      });
+    }
+
+    // additional hover details
+    const avatar = document.querySelector('.avatar-frame');
+    if(avatar) {
+      avatar.addEventListener('mouseenter', () => avatar.style.transform = 'scale(1.02)');
+      avatar.addEventListener('mouseleave', () => avatar.style.transform = 'scale(1)');
+    }
+    
+    console.log("%c[! 𝐁𝐓𝐀𝐓𝐀] // Silent builder // System active // orange protocol", "color: #ff7733; font-size: 14px; font-family: monospace");
+  })();
+</script>
+</body>
+</html>
